@@ -1,6 +1,6 @@
 # Ortak Şema Sözleşmesi
 
-Oct 14, 2026 · @beyza
+Oct 14, 2026 · @beyza · Güncelleme: Dec 2, 2026
 
 Bu sayfadaki isimlere ve kurallara uyulduğu sürece A, B ve C birbirini beklemeden çalışabilir. Buradaki hiçbir isim, gruba haber verilmeden değiştirilmez.
 
@@ -79,12 +79,13 @@ Herkes, sorgularında başka modüllerin şu sütunlarını kullanacak. Bu sütu
 
 | Konu | Karar |
 | --- | --- |
-| Türler | 6 tür, bu sırayla eklenir: 1 Pop, 2 Rock, 3 Rap, 4 Arabesk, 5 Elektronik, 6 Jazz |
+| Türler | 8 tür, bu sırayla eklenir: 1 Pop, 2 Rock, 3 Rap, 4 Arabesk, 5 Elektronik, 6 Jazz, 7 Klasik, 8 Türk Halk Müziği. Yeni tür yalnızca sona eklenir. |
+| Şarkı numaraları | 120 şarkı, her türden 15. Numaralar türlere göre bloklar halindedir: 1–10 Pop, 11–20 Rock, 21–30 Rap, 31–40 Arabesk, 41–50 Elektronik, 51–60 Jazz, 61–75 Klasik, 76–80 Pop, 81–85 Rock, 86–90 Rap, 91–95 Arabesk, 96–100 Elektronik, 101–105 Jazz, 106–120 Türk Halk Müziği |
 | Atlama eşiği | 30 saniyeden kısa dinleme = atlama |
 | Puan aralığı | 1–5 |
 | Dinleme tarihleri | 2026 yılı içinde; dinlemelerin en az %20'si son 14 güne düşer (trend analizi için) |
 | Yıllık özet yılı | 2026 |
-| Örnek veri numaraları | A: `user_id` 1–5 · B: `song_id` 1–5, `playlist_id` 1–2 (sahipleri kullanıcı 1 ve 2) · C: yalnızca kullanıcı 1–5 ve şarkı 1–5'i kullanır |
+| Örnek veri numaraları | A: `user_id` 1–50 · B: `song_id` 1–120, `playlist_id` 1–2 (sahipleri kullanıcı 1 ve 2) · C: kullanıcı 1–50 ve şarkı 1–120 aralığını kullanır |
 
 Başkasının tablosu henüz hazır değilse, sadece gereken sütunlarla geçici bir tablo kurup bu numaralarla doldur. Örneğin C için:
 
@@ -146,3 +147,9 @@ Dosyalar numara sırasıyla çalıştırılır; bu sıra yabancı anahtar bağı
 Sorgular `queries/` klasöründe: `users_queries.sql`, `catalog_queries.sql`, `interactions_queries.sql`.
 
 **Değişiklik kuralı:** Bu sayfadaki bir isim değişecekse önce grupta yazılır, iki kişi onaylar, sonra bu sayfa güncellenir. Sayfa ile kod çelişirse sayfa geçerlidir.
+
+## Değişiklik geçmişi
+
+| Tarih | Değişiklik |
+| --- | --- |
+| Dec 2, 2026 | Tür sayısı 6'dan 8'e çıkarıldı (7 Klasik, 8 Türk Halk Müziği). Şarkı sayısı 120 olarak belirlendi ve numara blokları eklendi. Örnek veri aralıkları güncellendi: kullanıcı 1–50, şarkı 1–120. |
