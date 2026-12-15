@@ -88,3 +88,50 @@ GO
 DROP INDEX IF EXISTS idx_songs_title ON songs;
 CREATE NONCLUSTERED INDEX idx_songs_title ON songs (title);
 GO
+
+-- =========================================================
+-- 4. ÖNERİ FONKSİYONU: rec_content (içerik tabanlı öneri)
+--    Kullanıcının dinlediği türlerden, henüz dinlemediği şarkıları önerir.
+--    tercih     : türün kullanıcının dinlemeleri içindeki payı (0–1)
+--    populerlik : şarkının kendi türündeki dinlenme oranı (0–1)
+--    score      = tercih × (0,7 + 0,3 × populerlik)
+--    30 saniyeden kısa dinlemeler (atlamalar) tercih hesabına katılmaz.
+-- =========================================================
+
+CREATE OR ALTER FUNCTION rec_content (@user_id INT)
+RETURNS TABLE
+AS
+RETURN
+WITH kullanici_dinlemeleri AS (
+    SELECT s.genre_id
+    FROM listens l
+    JOIN songs s ON s.song_id = l.song_id
+    WHERE l.user_id = @user_id
+      AND l.duration_listened_sec >= 30
+),
+tur_tercihi AS (
+    SELECT genre_id,
+           CAST(COUNT(*) AS DECIMAL(9,4)) / (SELECT COUNT(*) FROM kullanici_dinlemeleri) AS tercih
+    FROM kullanici_dinlemeleri
+    GROUP BY genre_id
+),
+sarki_dinlenme AS (
+    SELECT s.song_id, s.genre_id, COUNT(l.listen_id) AS dinlenme
+    FROM songs s
+    LEFT JOIN listens l ON l.song_id = s.song_id AND l.duration_listened_sec >= 30
+    GROUP BY s.song_id, s.genre_id
+),
+sarki_populerligi AS (
+    SELECT song_id, genre_id,
+           CAST(dinlenme AS DECIMAL(9,4)) / NULLIF(MAX(dinlenme) OVER (PARTITION BY genre_id), 0) AS populerlik
+    FROM sarki_dinlenme
+)
+SELECT TOP 20
+       p.song_id,
+       CAST(t.tercih * (0.7 + 0.3 * ISNULL(p.populerlik, 0)) AS DECIMAL(5,4)) AS score,
+       CAST(N'icerik' AS NVARCHAR(20)) AS source
+FROM sarki_populerligi p
+JOIN tur_tercihi t ON t.genre_id = p.genre_id
+WHERE NOT EXISTS (SELECT 1 FROM listens l WHERE l.user_id = @user_id AND l.song_id = p.song_id)
+ORDER BY score DESC, p.song_id;
+GO
