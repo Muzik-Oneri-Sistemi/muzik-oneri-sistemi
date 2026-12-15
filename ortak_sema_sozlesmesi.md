@@ -1,6 +1,6 @@
 # Ortak Şema Sözleşmesi
 
-Oct 14, 2026 · @beyza · Güncelleme: Dec 2, 2026
+Oct 14, 2026 · @beyza · Güncelleme: Dec 13, 2026
 
 Bu sayfadaki isimlere ve kurallara uyulduğu sürece A, B ve C birbirini beklemeden çalışabilir. Buradaki hiçbir isim, gruba haber verilmeden değiştirilmez.
 
@@ -85,7 +85,7 @@ Herkes, sorgularında başka modüllerin şu sütunlarını kullanacak. Bu sütu
 | Puan aralığı | 1–5 |
 | Dinleme tarihleri | 2026 yılı içinde; dinlemelerin en az %20'si son 14 güne düşer (trend analizi için) |
 | Yıllık özet yılı | 2026 |
-| Örnek veri numaraları | A: `user_id` 1–50 · B: `song_id` 1–120, `playlist_id` 1–2 (sahipleri kullanıcı 1 ve 2) · C: kullanıcı 1–50 ve şarkı 1–120 aralığını kullanır |
+| Örnek veri numaraları | A: `user_id` 1–50 · B: `song_id` 1–120, `playlist_id` 1–5 (1 ve 2'nin sahipleri kullanıcı 1 ve 2) · C: kullanıcı 1–50 ve şarkı 1–120 aralığını kullanır |
 
 Başkasının tablosu henüz hazır değilse, sadece gereken sütunlarla geçici bir tablo kurup bu numaralarla doldur. Örneğin C için:
 
@@ -153,3 +153,4 @@ Sorgular `queries/` klasöründe: `users_queries.sql`, `catalog_queries.sql`, `i
 | Tarih | Değişiklik |
 | --- | --- |
 | Dec 2, 2026 | Tür sayısı 6'dan 8'e çıkarıldı (7 Klasik, 8 Türk Halk Müziği). Şarkı sayısı 120 olarak belirlendi ve numara blokları eklendi. Örnek veri aralıkları güncellendi: kullanıcı 1–50, şarkı 1–120. |
+| Dec 13, 2026 | Örnek çalma listesi sayısı 2'den 5'e çıkarıldı (`playlist_id` 1–5); 1 ve 2 numaralı listeler ve sahipleri değişmedi. |

@@ -439,12 +439,18 @@ IF (SELECT COUNT(*) FROM songs) <> 120
 GO
 
 INSERT INTO playlists (owner_id, name, is_public) VALUES
-    (1, N'Yol Şarkıları', 1),
-    (2, N'Gece Listesi',  0);
+    (1, N'Yol Şarkıları',     1),   -- 1
+    (2, N'Gece Listesi',      0),   -- 2
+    (1, N'Arabesk Akşamları', 1),   -- 3
+    (3, N'Ders Çalışırken',   1),   -- 4
+    (4, N'Karadeniz Havası',  0);   -- 5
 
 INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES
-    (1, 1, 1), (1, 11, 2), (1, 14, 3),   -- Kuzu Kuzu, Bir Derdim Var, Bu Akşam
-    (2, 31, 1), (2, 2, 2);               -- Affet, Firuze
+    (1, 1, 1), (1, 11, 2), (1, 14, 3),                                 -- Kuzu Kuzu, Bir Derdim Var, Bu Akşam
+    (2, 31, 1), (2, 2, 2),                                             -- Affet, Firuze
+    (3, 31, 1), (3, 34, 2), (3, 37, 3), (3, 40, 4), (3, 91, 5),        -- Affet, Bana Da Söyle, Batsın Bu Dünya, Duydum ki Unutmuşsun, Mutlu Ol Yeter
+    (4, 61, 1), (4, 73, 2), (4, 74, 3), (4, 52, 4), (4, 58, 5),        -- Für Elise, Clair de Lune, Gymnopédie No. 1, Blue in Green, Don't Know Why
+    (5, 106, 1), (5, 111, 2), (5, 112, 3), (5, 114, 4), (5, 117, 5);   -- Hayde, Gelevera Deresi, En Sonum, Yüksek Dağlara Doğru, Kapundaki Nar Midur
 GO
 
 -- =========================================================
