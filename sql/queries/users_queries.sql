@@ -82,3 +82,4 @@ FROM songs s
 JOIN comments c ON c.song_id = s.song_id
 GROUP BY s.song_id, s.title
 ORDER BY yorum_sayisi DESC;
+GO
