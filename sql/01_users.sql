@@ -65,3 +65,14 @@ WHERE u.user_id <> p.user_id
       WHERE f.follower_id = u.user_id AND f.followed_id = p.user_id
   );
 GO
+
+-- Mevcut takipçi sayılarını users.follower_count sütununa işle
+UPDATE u
+SET u.follower_count = ISNULL(f.cnt, 0)
+FROM users u
+LEFT JOIN (
+    SELECT followed_id, COUNT(*) AS cnt
+    FROM follows
+    GROUP BY followed_id
+) f ON f.followed_id = u.user_id;
+GO
