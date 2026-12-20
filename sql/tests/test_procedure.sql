@@ -1,4 +1,3 @@
--- test_procedure.sql  |  yearly_wrapped Saklı Yordam Testleri (Kişi A - Şeyma)
 -- Bağımlılık: 01–05 arası dosyalar çalıştırılmış olmalıdır.
 
 USE muzik_db;
