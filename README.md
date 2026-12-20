@@ -76,6 +76,7 @@ muzik-oneri-sistemi/
 │   ├── requirements.txt
 │   └── routers/                   # catalog, users, interactions, recommendations
 ├── frontend/                      # Arayüz (HTML, CSS, JavaScript)
+├── baslat.bat                     # API ve arayüzü tek tıkla başlatır (Windows)
 ├── data/                          # Veri dosyaları
 ├── rapor/                         # Proje raporu
 ├── sunum/                         # Sunum dosyaları
@@ -101,7 +102,7 @@ muzik-oneri-sistemi/
 | `sql/tests/test_procedure.sql` | Şeyma |
 | `sql/tests/test_trigger.sql` | Sema |
 | `sql/tests/test_transaction.sql` | Beyza |
-| `api/`, `frontend/` | Beyza |
+| `api/`, `frontend/`, `baslat.bat` | Beyza |
 
 ## Kurulum
 
@@ -147,7 +148,9 @@ Veritabanındaki işlemler Python + FastAPI ile yazılmış bir Web API üzerind
 
 ### Çalıştırma
 
-Proje klasöründe:
+Windows'ta en kolay yol, proje klasöründeki `baslat.bat` dosyasına çift tıklamaktır. Dosya gerekli paketleri kurar, sunucuyu başlatır ve arayüzü tarayıcıda açar. Açılan komut penceresi kapatıldığında sunucu da durur.
+
+Elle çalıştırmak için proje klasöründe:
 
 ```bash
 py -m pip install -r api/requirements.txt
