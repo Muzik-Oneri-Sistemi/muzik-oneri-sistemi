@@ -56,15 +56,20 @@ muzik-oneri-sistemi/
 │   ├── 01_users.sql               # users, follows
 │   ├── 02_catalog.sql             # genres, artists, albums, songs, playlists, playlist_songs
 │   ├── 03_interactions.sql        # listens, likes, ratings, skips
+│   ├── 03b_interactions_data.sql  # Etkileşim örnek verisi (dinleme, atlama, beğeni, puan)
 │   ├── 04_comments.sql            # comments
 │   ├── 05_advanced_a.sql          # Kullanıcı modülü: view, trigger, procedure, index, öneri
 │   ├── 05_advanced_b.sql          # Katalog modülü: procedure, transaction, index, öneri
 │   ├── 05_advanced_c.sql          # Etkileşim modülü: trigger, view, index, öneri
 │   ├── 06_recommendations.sql     # Hibrit öneri
-│   └── queries/
-│       ├── users_queries.sql
-│       ├── catalog_queries.sql
-│       └── interactions_queries.sql
+│   ├── queries/
+│   │   ├── users_queries.sql
+│   │   ├── catalog_queries.sql
+│   │   └── interactions_queries.sql
+│   └── tests/
+│       ├── test_procedure.sql     # yearly_wrapped testi
+│       ├── test_trigger.sql       # trg_auto_skip testi
+│       └── test_transaction.sql   # create_playlist_with_songs testi
 ├── data/                          # Veri dosyaları
 ├── rapor/                         # Proje raporu
 ├── sunum/                         # Sunum dosyaları
@@ -78,6 +83,7 @@ muzik-oneri-sistemi/
 | `sql/01_users.sql` | Şeyma |
 | `sql/02_catalog.sql` | Beyza |
 | `sql/03_interactions.sql` | Sema |
+| `sql/03b_interactions_data.sql` | Sema |
 | `sql/04_comments.sql` | Şeyma |
 | `sql/05_advanced_a.sql` | Şeyma |
 | `sql/05_advanced_b.sql` | Beyza |
@@ -86,6 +92,9 @@ muzik-oneri-sistemi/
 | `sql/queries/users_queries.sql` | Şeyma |
 | `sql/queries/catalog_queries.sql` | Beyza |
 | `sql/queries/interactions_queries.sql` | Sema |
+| `sql/tests/test_procedure.sql` | Şeyma |
+| `sql/tests/test_trigger.sql` | Sema |
+| `sql/tests/test_transaction.sql` | Beyza |
 
 ## Kurulum
 
@@ -115,11 +124,14 @@ muzik-oneri-sistemi/
    | 1 | `01_users.sql` | `users`, `follows` |
    | 2 | `02_catalog.sql` | `genres`, `artists`, `albums`, `songs`, `playlists`, `playlist_songs` |
    | 3 | `03_interactions.sql` | `listens`, `likes`, `ratings`, `skips` |
-   | 4 | `04_comments.sql` | `comments` |
-   | 5 | `05_advanced_a.sql`, `05_advanced_b.sql`, `05_advanced_c.sql` | View, trigger, procedure, index ve öneri fonksiyonları |
-   | 6 | `06_recommendations.sql` | `get_recommendations` |
+   | 4 | `03b_interactions_data.sql` | Dinleme, atlama, beğeni ve puan örnek verisi |
+   | 5 | `04_comments.sql` | `comments` |
+   | 6 | `05_advanced_a.sql`, `05_advanced_b.sql`, `05_advanced_c.sql` | View, trigger, procedure, index ve öneri fonksiyonları |
+   | 7 | `06_recommendations.sql` | `get_recommendations` |
 
-4. Örnek sorgular için `sql/queries/` klasöründeki dosyaları çalıştırın.
+   `03b_interactions_data.sql` dinleme tarihlerini çalıştırıldığı güne göre üretir (dinlemelerin %25'i son 14 gün içindedir). Trend listesinin dolu görünmesi için sunumdan hemen önce bu dosya yeniden çalıştırılmalıdır. Dosya başında eski verileri temizlediği için tekrar çalıştırılabilir.
+
+4. Örnek sorgular için `sql/queries/`, testler için `sql/tests/` klasöründeki dosyaları çalıştırın.
 
 ## Katkı Kuralları
 
