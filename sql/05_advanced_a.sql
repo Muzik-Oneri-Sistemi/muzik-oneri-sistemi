@@ -41,6 +41,7 @@ FROM users u;
 GO
 
 -- Index: takipçi sorguları için
+DROP INDEX IF EXISTS idx_follows_followed ON follows;
 CREATE NONCLUSTERED INDEX idx_follows_followed ON follows (followed_id);
 GO
 
@@ -141,5 +142,17 @@ BEGIN
       AND YEAR(l.listened_at) = @year
     GROUP BY MONTH(l.listened_at)
     ORDER BY dinlenme_sayisi DESC, ay;
+END;
+GO
+
+-- Kullanıcı Silme Prosedürü
+-- follows.followed_id kuralı NO ACTION olduğu için önce takip kayıtları silinir
+CREATE OR ALTER PROCEDURE delete_user
+    @user_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DELETE FROM follows WHERE followed_id = @user_id;
+    DELETE FROM users   WHERE user_id     = @user_id;
 END;
 GO
