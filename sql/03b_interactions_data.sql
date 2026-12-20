@@ -43,6 +43,14 @@ BEGIN
 END
 GO
 
+-- 1b) Dinleme süresi şarkının kendi süresini geçemez
+UPDATE l
+SET l.duration_listened_sec = s.duration_sec
+FROM listens l
+JOIN songs s ON s.song_id = l.song_id
+WHERE l.duration_listened_sec > s.duration_sec;
+GO
+
 -- 2) SKIPS
 INSERT INTO skips (listen_id, user_id, song_id, skipped_at, skipped_at_sec)
 SELECT l.listen_id, l.user_id, l.song_id, DATEADD(SECOND, l.duration_listened_sec, l.listened_at), l.duration_listened_sec
