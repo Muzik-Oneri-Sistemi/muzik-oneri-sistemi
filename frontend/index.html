@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Müzik Öneri Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=pembe">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sol menü -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+      </div>
+      <div><b>Müzik Öneri</b><span>Sistemi</span></div>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <button class="nav-item active" data-tab="discover" role="tab">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg><span>Keşfet</span>
+      </button>
+      <button class="nav-item" data-tab="playlists" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M3 6h12M3 12h12M3 18h8" /><path d="M19 18V8l3-1" /><circle cx="17" cy="18" r="2" /></svg><span>Çalma Listeleri</span>
+      </button>
+      <button class="nav-item" data-tab="profile" role="tab">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" /></svg><span>Profil</span>
+      </button>
+      <button class="nav-item" data-tab="trending" role="tab">
+        <svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg><span>Trendler</span>
+      </button>
+      <button class="nav-item" data-tab="recs" role="tab">
+        <svg viewBox="0 0 24 24"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></svg><span>Senin İçin</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <label class="side-label" for="active-user">Aktif kullanıcı</label>
+      <div class="user-chip">
+        <div class="avatar sm" id="active-avatar">1</div>
+        <select id="active-user"></select>
+      </div>
+      <a class="docs-link" href="/docs" target="_blank" rel="noopener">API belgeleri (Swagger) ↗</a>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- KEŞFET -->
+    <section id="tab-discover" class="panel active">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="eyebrow">Keşfet</span>
+          <h1 id="hero-title">Merhaba!</h1>
+          <p>Katalogda ara; şarkıları dinle, beğen, puanla ve listelerine ekle. Dinleme alışkanlıklarına göre sana özel öneriler hazır.</p>
+          <div class="hero-actions">
+            <button class="btn light" data-goto="recs">Senin için önerilenler</button>
+            <button class="btn ghost-light" data-goto="playlists">Yeni liste oluştur</button>
+          </div>
+        </div>
+        <div class="equalizer" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+
+      <div class="stats-row" id="stats-row"></div>
+
+      <div class="filter-bar">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input id="song-search" type="search" placeholder="Şarkı veya sanatçı ara…" autocomplete="off">
+        </div>
+        <label class="field-inline">Hedef liste <select id="target-playlist"></select></label>
+        <button id="new-from-selection" class="btn" disabled>Seçilenlerle yeni liste (0)</button>
+      </div>
+
+      <div class="genre-pills" id="genre-pills"></div>
+
+      <div class="card flush">
+        <div class="song-row head">
+          <span></span><span>#</span><span>Şarkı</span><span>Tür</span><span class="num">Süre</span><span>İşlemler</span><span>Puan</span>
+        </div>
+        <div id="song-rows" class="song-list"></div>
+      </div>
+      <p class="footnote">
+        <b>▶</b> tam dinleme, <b>⏭</b> 10 saniyelik dinleme kaydeder; 30 saniyeden kısa dinlemeyi <code>trg_auto_skip</code> tetikleyicisi atlama olarak işaretler.
+        <b>＋</b> şarkıyı hedef listeye <code>add_song_to_playlist</code> saklı yordamıyla ekler. Arama <code>idx_songs_title</code> index'inden yararlanır.
+      </p>
+    </section>
+
+    <!-- ÇALMA LİSTELERİ -->
+    <section id="tab-playlists" class="panel">
+      <header class="page-head">
+        <div>
+          <h1>Çalma Listeleri</h1>
+          <p>Liste oluştur, düzenle ve sil. Yeni liste, şarkılarıyla birlikte tek bir transaction içinde kaydedilir.</p>
+        </div>
+      </header>
+
+      <div class="split">
+        <div class="col">
+          <form id="create-form" class="card">
+            <h2>Yeni liste oluştur</h2>
+            <label>Liste adı <input id="create-name" required maxlength="100" placeholder="Örn. Sabah Listesi"></label>
+            <label>Şarkı numaraları <input id="create-songs" required placeholder="Örn. 1, 11, 31"></label>
+            <div class="note">
+              <b>Transaction:</b> <code>create_playlist_with_songs</code> listeyi ve şarkılarını birlikte ekler.
+              Var olmayan bir şarkı numarası (ör. <b>999</b>) yazılırsa ROLLBACK yapılır ve hiçbir şey kaydedilmez.
+            </div>
+            <button class="btn primary" type="submit">Oluştur</button>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Listeler</h2>
+              <label class="switch"><input type="checkbox" id="only-mine"><span></span> Sadece benimkiler</label>
+            </div>
+            <ul id="playlist-list" class="pl-list"></ul>
+          </div>
+        </div>
+
+        <div class="col wide">
+          <div id="playlist-detail" class="card empty">Soldan bir liste seç.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFİL -->
+    <section id="tab-profile" class="panel">
+      <header class="page-head">
+        <div>
+          <h1>Profil</h1>
+          <p>Kullanıcı özeti, takip ilişkileri, dinleme geçmişi ve yıllık özet.</p>
+        </div>
+        <div class="head-tools">
+          <label class="field-inline">Kullanıcı <select id="profile-user"></select></label>
+          <label class="field-inline">Yıl <input id="wrapped-year" type="number" value="2026" min="2000" max="2100"></label>
+        </div>
+      </header>
+
+      <div id="profile-card" class="profile-banner"></div>
+
+      <div class="grid3">
+        <div class="card"><h2>Takipçiler</h2><ul id="followers" class="people"></ul></div>
+        <div class="card"><h2>Takip ettikleri</h2><ul id="following" class="people"></ul></div>
+        <div class="card"><h2>Son dinlemeler</h2><ul id="history" class="history"></ul></div>
+      </div>
+
+      <div id="wrapped" class="wrapped"></div>
+    </section>
+
+    <!-- TRENDLER -->
+    <section id="tab-trending" class="panel">
+      <header class="page-head">
+        <div>
+          <h1>Trendler</h1>
+          <p>Son 14 günde en çok dinlenen şarkılar · kaynak: <code>trending_songs</code> view'ı</p>
+        </div>
+      </header>
+      <div id="podium" class="podium"></div>
+      <div class="card flush"><div id="trending-rows" class="trend-list"></div></div>
+    </section>
+
+    <!-- SENİN İÇİN -->
+    <section id="tab-recs" class="panel">
+      <header class="page-head">
+        <div>
+          <h1>Senin İçin</h1>
+          <p id="rec-hint"></p>
+        </div>
+        <div class="segmented" id="rec-method">
+          <button data-method="hibrit" class="on">Hibrit</button>
+          <button data-method="sosyal">Sosyal</button>
+          <button data-method="icerik">İçerik</button>
+          <button data-method="isbirlikci">İşbirlikçi</button>
+        </div>
+      </header>
+      <div id="rec-list" class="rec-grid"></div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="app.js?v=pembe"></script>
+</body>
+</html>

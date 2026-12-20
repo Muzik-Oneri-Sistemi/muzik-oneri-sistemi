@@ -70,6 +70,12 @@ muzik-oneri-sistemi/
 │       ├── test_procedure.sql     # yearly_wrapped testi
 │       ├── test_trigger.sql       # trg_auto_skip testi
 │       └── test_transaction.sql   # create_playlist_with_songs testi
+├── api/                           # Web API (Python + FastAPI)
+│   ├── main.py                    # Uygulama, arayüzün sunulması
+│   ├── db.py                      # SQL Server bağlantısı ve hata dönüşümü
+│   ├── requirements.txt
+│   └── routers/                   # catalog, users, interactions, recommendations
+├── frontend/                      # Arayüz (HTML, CSS, JavaScript)
 ├── data/                          # Veri dosyaları
 ├── rapor/                         # Proje raporu
 ├── sunum/                         # Sunum dosyaları
@@ -95,6 +101,7 @@ muzik-oneri-sistemi/
 | `sql/tests/test_procedure.sql` | Şeyma |
 | `sql/tests/test_trigger.sql` | Sema |
 | `sql/tests/test_transaction.sql` | Beyza |
+| `api/`, `frontend/` | Beyza |
 
 ## Kurulum
 
@@ -102,6 +109,7 @@ muzik-oneri-sistemi/
 
 - Microsoft SQL Server 2019 veya üstü (Express sürümü yeterlidir)
 - SQL Server Management Studio (SSMS)
+- Web API ve arayüz için: Python 3.10 veya üstü, Microsoft ODBC Driver 17 ya da 18 for SQL Server
 
 ### Adımlar
 
@@ -132,6 +140,53 @@ muzik-oneri-sistemi/
    `03b_interactions_data.sql` dinleme tarihlerini çalıştırıldığı güne göre üretir (dinlemelerin %25'i son 14 gün içindedir). Trend listesinin dolu görünmesi için sunumdan hemen önce bu dosya yeniden çalıştırılmalıdır. Dosya başında eski verileri temizlediği için tekrar çalıştırılabilir.
 
 4. Örnek sorgular için `sql/queries/`, testler için `sql/tests/` klasöründeki dosyaları çalıştırın.
+
+## Web API ve Arayüz
+
+Veritabanındaki işlemler Python + FastAPI ile yazılmış bir Web API üzerinden sunulur; arayüz bu API'yi kullanan tek sayfalık bir HTML/JavaScript uygulamasıdır. Veri akışı: **arayüz → Web API (HTTP/JSON) → SQL Server (`muzik_db`)**.
+
+### Çalıştırma
+
+Proje klasöründe:
+
+```bash
+py -m pip install -r api/requirements.txt
+py -m uvicorn api.main:app --reload
+```
+
+- Arayüz: <http://127.0.0.1:8000>
+- API belgeleri (Swagger): <http://127.0.0.1:8000/docs>
+
+API varsayılan olarak `.\SQLEXPRESS` sunucusundaki `muzik_db` veritabanına Windows kimlik doğrulamasıyla bağlanır. Farklı bir sunucu için çalıştırmadan önce ortam değişkeni tanımlanır (PowerShell): `$env:MUZIK_DB_SERVER = "localhost"`
+
+### Arayüz sekmeleri
+
+| Sekme | Yapılan işlemler | Kullanılan veritabanı nesneleri |
+| --- | --- | --- |
+| Keşfet | Şarkı arama ve tür filtresi, dinleme/atlama, beğeni, puan, listeye ekleme | `idx_songs_title`, `trg_auto_skip`, `add_song_to_playlist`, `ratings` CHECK kısıtı |
+| Çalma Listeleri | Liste oluşturma, adını ve görünürlüğünü güncelleme, silme, şarkı çıkarma | `create_playlist_with_songs` (transaction), ON DELETE CASCADE |
+| Profil | Profil özeti, takip et / bırak, takipçiler, son dinlemeler, yıllık özet | `user_profile_summary`, `trg_follower_count`, `yearly_wrapped` |
+| Trendler | Son 14 günün en çok dinlenen şarkıları | `trending_songs` |
+| Senin İçin | Hibrit ve yöntem bazlı öneriler | `get_recommendations`, `rec_social`, `rec_content`, `rec_collaborative` |
+
+### Uç noktalar
+
+| Metot | Adres | İşlem |
+| --- | --- | --- |
+| GET | `/api/songs`, `/api/songs/{id}`, `/api/genres` | Katalog listeleme, arama, şarkı ayrıntısı |
+| GET · POST | `/api/playlists` | Listeleri getirme · listeyi şarkılarıyla oluşturma (transaction) |
+| GET · PUT · DELETE | `/api/playlists/{id}` | Liste ayrıntısı · güncelleme · silme |
+| POST · DELETE | `/api/playlists/{id}/songs`, `/api/playlists/{id}/songs/{song_id}` | Listeye şarkı ekleme (saklı yordam) · çıkarma |
+| GET · DELETE | `/api/users`, `/api/users/{id}` | Kullanıcılar, profil · kullanıcı silme (`delete_user`) |
+| GET | `/api/users/{id}/followers`, `/following`, `/listens`, `/likes`, `/ratings`, `/wrapped` | Takip, dinleme geçmişi, beğeni, puan, yıllık özet |
+| POST · DELETE | `/api/follows` | Takip etme · bırakma (tetikleyici) |
+| POST | `/api/listens` | Dinleme kaydı (30 saniyeden kısa ise tetikleyici atlama kaydeder) |
+| POST · DELETE | `/api/likes` | Beğenme · beğeniyi kaldırma |
+| PUT | `/api/ratings` | Puan verme veya güncelleme (MERGE) |
+| GET | `/api/trending` | Trend şarkılar |
+| GET | `/api/users/{id}/recommendations?method=hibrit\|sosyal\|icerik\|isbirlikci` | Öneriler |
+
+Saklı yordamlarda `THROW` ile verilen iş kuralı hataları ve kısıt ihlalleri HTTP 400/409 olarak, okunur bir mesajla döner.
 
 ## Katkı Kuralları
 
